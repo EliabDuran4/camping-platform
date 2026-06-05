@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 12, "zoneName": "Zona Petrificada", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-96.2820,16.8710],[-96.2770,16.8710],[-96.2770,16.8660],[-96.2820,16.8660],[-96.2820,16.8710]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 12, "zoneName": "Mirador", "zoneType": "premium", "colorStatus": "yellow" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-96.2760,16.8710],[-96.2710,16.8710],[-96.2710,16.8660],[-96.2760,16.8660],[-96.2760,16.8710]]] }
+    }
+  ]
+}

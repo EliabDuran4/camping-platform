@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "stateId": 2,
+        "stateName": "Morelos",
+        "capital": "Cuernavaca",
+        "region": "Centro"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-99.3647, 18.9876],
+          [-99.0123, 19.0987],
+          [-98.6543, 18.9876],
+          [-98.5432, 18.7654],
+          [-98.6543, 18.5432],
+          [-98.9876, 18.4321],
+          [-99.2345, 18.4321],
+          [-99.4567, 18.5432],
+          [-99.5678, 18.7654],
+          [-99.3647, 18.9876]
+        ]]
+      }
+    }
+  ]
+}

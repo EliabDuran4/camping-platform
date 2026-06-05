@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 6, "zoneName": "Zona Central", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.2400,18.7710],[-99.2350,18.7710],[-99.2350,18.7660],[-99.2400,18.7660],[-99.2400,18.7710]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 6, "zoneName": "Zona Ocupada", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.2340,18.7710],[-99.2290,18.7710],[-99.2290,18.7660],[-99.2340,18.7660],[-99.2340,18.7710]]] }
+    }
+  ]
+}

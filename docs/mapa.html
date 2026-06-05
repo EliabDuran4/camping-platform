@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Mapa de México</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    #map {
+      height: calc(100vh - 70px);
+      width: 100%;
+      margin-top: 70px;
+    }
+    .info-panel {
+      position: absolute;
+      top: 90px;
+      right: 20px;
+      z-index: 1000;
+      background: white;
+      border-radius: 12px;
+      padding: 1.2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      width: 300px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .info-panel h3 {
+      color: var(--verde);
+      margin-bottom: 0.5rem;
+    }
+    .camping-item {
+      background: var(--crema);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-left: 3px solid var(--verde);
+    }
+    .camping-item:hover {
+      transform: translateX(3px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .camping-item h4 {
+      color: var(--verde);
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+    .camping-item p {
+      color: var(--gris);
+      font-size: 0.8rem;
+    }
+    .legend {
+      position: absolute;
+      bottom: 30px;
+      left: 20px;
+      z-index: 1000;
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .legend h4 {
+      color: var(--verde);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .loading-overlay {
+      position: absolute;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.8);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: var(--verde);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li><a href="mapa.html" style="color:var(--verde); font-weight:700">🗺️ Mapa</a></li>
+      <li id="link-dashboard" style="display:none">
+  <a href="dashboard.html">Dashboard</a></li>
+      <li><a href="#" id="btn-login" class="btn-login" onclick="mostrarLogin()">Iniciar sesión</a></li>
+      <li><a href="#" id="btn-user" style="display:none" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAPA -->
+  <div id="map"></div>
+
+  <!-- LOADING -->
+  <div id="loading" class="loading-overlay">
+    🗺️ Cargando mapa de México...
+  </div>
+
+  <!-- PANEL INFO -->
+  <div class="info-panel" id="info-panel">
+    <h3>🗺️ Mapa de Campamentos</h3>
+    <p style="color:var(--gris); font-size:0.85rem">
+      Da clic en un estado para ver sus campamentos
+    </p>
+    <div id="campings-list"></div>
+  </div>
+
+  <!-- LEYENDA -->
+  <div class="legend">
+    <h4>Estado de zonas</h4>
+    <div class="legend-item"><div class="legend-dot" style="background:#52b788"></div> Disponible</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div> Parcial</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e63946"></div> Ocupado</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#48cae4"></div> Premium</div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="modal-login" style="display:none; position:fixed; inset:0;
+       background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:2rem; border-radius:16px; width:380px; max-width:90%">
+      <h2 style="color:#2d6a4f; margin-bottom:1.5rem">Iniciar sesión</h2>
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" id="login-email" placeholder="correo@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-password" placeholder="••••••">
+      </div>
+      <p id="login-error" style="color:red; font-size:0.85rem; margin-bottom:0.5rem"></p>
+      <button class="btn-primary" style="width:100%" onclick="hacerLogin()">Entrar</button>
+      <button onclick="cerrarLogin()"
+        style="width:100%; margin-top:0.5rem; background:none; border:none; cursor:pointer; color:#6c757d">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let map;
+    let statesLayer    = null;
+    let campingsLayer  = null;
+    let zonesLayer     = null;
+    let selectedState  = null;
+
+    window.onload = async () => {
+      updateNavbar();
+      initMapa();
+      await cargarEstados();
+    };
+
+    function initMapa() {
+      // Centrar en México
+      map = L.map('map').setView([23.0, -102.0], 5);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+    }
+
+    async function cargarEstados() {
+  try {
+    const stateFiles = [
+      { file: 'geojson/states/hidalgo.geojson',   stateId: 1 },
+      { file: 'geojson/states/morelos.geojson',   stateId: 2 },
+      { file: 'geojson/states/queretaro.geojson', stateId: 3 },
+      { file: 'geojson/states/oaxaca.geojson',    stateId: 4 },
+      { file: 'geojson/states/chiapas.geojson',   stateId: 5 }
+    ];
+
+    document.getElementById('loading').style.display = 'none';
+
+    statesLayer = L.layerGroup();
+
+    for (const s of stateFiles) {
+      const res  = await fetch(s.file);
+      const data = await res.json();
+
+      const layer = L.geoJSON(data, {
+        style: {
+          color:       '#2d6a4f',
+          fillColor:   '#52b788',
+          fillOpacity: 0.3,
+          weight:      2
+        },
+        onEachFeature: (feature, layer) => {
+          const p = feature.properties;
+
+          layer.bindTooltip(`
+            <strong>${p.stateName}</strong><br>
+            📍 ${p.capital}
+          `, { sticky: true });
+
+          layer.on('click', async () => {
+            await seleccionarEstado(p, layer);
+          });
+
+          layer.on('mouseover', () => {
+            layer.setStyle({ fillOpacity: 0.6, weight: 3 });
+          });
+
+          layer.on('mouseout', () => {
+            if (selectedState !== layer) {
+              layer.setStyle({ fillOpacity: 0.3, weight: 2 });
+            }
+          });
+        }
+      });
+
+      statesLayer.addLayer(layer);
+    }
+
+    statesLayer.addTo(map);
+
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    console.error('Error cargando estados:', err);
+  }
+}
+
+    async function seleccionarEstado(p, layer) {
+
+      // Resetear estado anterior
+      if (selectedState) {
+        selectedState.setStyle({ fillOpacity: 0.3, weight: 2, fillColor: '#52b788' });
+      }
+
+      // Resaltar estado seleccionado
+      selectedState = layer;
+      layer.setStyle({ fillOpacity: 0.5, weight: 3, fillColor: '#2d6a4f' });
+
+      // Zoom al estado
+      map.fitBounds(layer.getBounds(), { padding: [50, 50], duration: 1 });
+
+      // Limpiar capas anteriores
+      if (campingsLayer) map.removeLayer(campingsLayer);
+      if (zonesLayer)    map.removeLayer(zonesLayer);
+
+      // Actualizar panel
+      const panel = document.getElementById('campings-list');
+      panel.innerHTML = '<div class="loader">Cargando campamentos...</div>';
+      document.querySelector('#info-panel h3').textContent = `🏕️ ${p.stateName}`;
+
+      try {
+        // Cargar campings del estado
+        const data = await apiFetch(`http://localhost:3006/api/geo/states/${p.stateId}/campings`);
+
+        panel.innerHTML = '';
+
+        if (data.campings.length === 0) {
+          panel.innerHTML = '<p style="color:var(--gris)">Sin campamentos en este estado</p>';
+          return;
+        }
+
+        // Agregar marcadores de campings
+        campingsLayer = L.layerGroup();
+
+        data.campings.forEach(camping => {
+          if (!camping.Latitude || !camping.Longitude) return;
+
+          // Marcador
+          const icon = L.divIcon({
+            html: `<div style="background:#2d6a4f; color:white; padding:4px 8px;
+                              border-radius:12px; font-size:11px; font-weight:bold;
+                              white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,0.3)">
+                     🏕️ ${camping.Name.substring(0, 15)}
+                   </div>`,
+            className: '',
+            iconAnchor: [40, 10]
+          });
+
+          const marker = L.marker([camping.Latitude, camping.Longitude], { icon });
+
+          marker.on('click', async () => {
+            await mostrarZonasCamping(camping);
+          });
+
+          marker.bindPopup(`
+            <strong>${camping.Name}</strong><br>
+            💰 $${camping.PricePerNight}/noche<br>
+            👥 Cap. ${camping.Capacity}<br>
+            🌿 ${camping.TerrainType || 'N/A'}<br>
+            <a href="camping.html?campingId=${camping.CampingId}"
+               style="color:#2d6a4f; font-weight:bold">
+              Ver detalle →
+            </a>
+          `);
+
+          campingsLayer.addLayer(marker);
+
+          // Card en panel lateral
+          const card = document.createElement('div');
+          card.className = 'camping-item';
+          card.innerHTML = `
+            <h4>🏕️ ${camping.Name}</h4>
+            <p>💰 $${camping.PricePerNight}/noche · 👥 ${camping.Capacity} personas</p>
+            <p>🌿 ${camping.TerrainType || 'N/A'}</p>
+          `;
+          card.onclick = async () => {
+            map.setView([camping.Latitude, camping.Longitude], 15, { animate: true, duration: 1.5 });
+            await mostrarZonasCamping(camping);
+          };
+          panel.appendChild(card);
+        });
+
+        campingsLayer.addTo(map);
+
+      } catch (err) {
+        panel.innerHTML = '<p style="color:red">Error cargando campamentos</p>';
+      }
+    }
+
+    async function mostrarZonasCamping(camping) {
+  if (zonesLayer) map.removeLayer(zonesLayer);
+
+  try {
+    map.flyTo([camping.Latitude, camping.Longitude], 15, {
+      animate: true, duration: 1.5
+    });
+
+    // Cargar GeoJSON del archivo local
+    const data = await apiFetch(`http://localhost:3006/api/geo/states/${p.stateId}/campings`);
+    const geoData = await res.json();
+
+    const colorMap = {
+      green:  { color: '#2d6a4f', fillColor: '#52b788', fillOpacity: 0.5 },
+      yellow: { color: '#e9a100', fillColor: '#ffd166', fillOpacity: 0.5 },
+      red:    { color: '#c1121f', fillColor: '#e63946', fillOpacity: 0.5 },
+      blue:   { color: '#0077b6', fillColor: '#48cae4', fillOpacity: 0.5 }
+    };
+
+    zonesLayer = L.geoJSON(geoData, {
+      style: (feature) => ({
+        ...colorMap[feature.properties.colorStatus] || colorMap.green,
+        weight: 2
+      }),
+      onEachFeature: (feature, layer) => {
+        const statusLabel = {
+          green:  '🟢 Disponible',
+          yellow: '🟡 Parcial',
+          red:    '🔴 Ocupado',
+          blue:   '🔵 Premium'
+        };
+        layer.bindPopup(`
+          <strong>${feature.properties.zoneName}</strong><br>
+          Tipo: ${feature.properties.zoneType}<br>
+          ${statusLabel[feature.properties.colorStatus]}<br>
+          <a href="camping.html?campingId=${camping.CampingId}"
+             style="color:#2d6a4f; font-weight:bold">
+            Reservar →
+          </a>
+        `);
+        layer.openPopup();
+      }
+    }).addTo(map);
+
+    map.fitBounds(zonesLayer.getBounds(), { padding: [30,30], animate: true });
+
+  } catch (err) {
+    console.log('Sin GeoJSON para camping', camping.CampingId);
+  }
+}
+    function mostrarLogin() {
+      document.getElementById('modal-login').style.display = 'flex';
+    }
+    function cerrarLogin() {
+      document.getElementById('modal-login').style.display = 'none';
+    }
+    async function hacerLogin() {
+      const email    = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const data = await AuthAPI.login({ email, password });
+        saveToken(data.token, data.user);
+        cerrarLogin();
+        updateNavbar();
+      } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

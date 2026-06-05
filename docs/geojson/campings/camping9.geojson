@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 9, "zoneName": "Bosque Alto", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.6600,21.0180],[-99.6550,21.0180],[-99.6550,21.0130],[-99.6600,21.0130],[-99.6600,21.0180]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 9, "zoneName": "Zona VIP", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.6540,21.0180],[-99.6490,21.0180],[-99.6490,21.0130],[-99.6540,21.0130],[-99.6540,21.0180]]] }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 8, "zoneName": "Borde del Cañón", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-100.3510,20.5490],[-100.3460,20.5490],[-100.3460,20.5440],[-100.3510,20.5440],[-100.3510,20.5490]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 8, "zoneName": "Zona Parcial", "zoneType": "camping", "colorStatus": "yellow" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-100.3450,20.5490],[-100.3400,20.5490],[-100.3400,20.5440],[-100.3450,20.5440],[-100.3450,20.5490]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 8, "zoneName": "Zona Ocupada", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-100.3510,20.5430],[-100.3400,20.5430],[-100.3400,20.5380],[-100.3510,20.5380],[-100.3510,20.5430]]] }
+    }
+  ]
+}

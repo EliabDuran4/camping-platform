@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Detalle</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    .camping-header {
+      padding: 6rem 2rem 2rem;
+      background: var(--blanco);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .camping-header h1 {
+      font-size: 2.2rem;
+      color: var(--verde);
+      margin-bottom: 0.5rem;
+    }
+    .info-chips {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+    .chip {
+      background: var(--crema);
+      border: 1px solid var(--verde-claro);
+      color: var(--verde);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .precio {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--verde);
+    }
+    .precio span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--gris);
+    }
+    .panel-lateral h4 {
+      color: var(--verde);
+      margin: 1rem 0 0.5rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-reservar {
+      width: 100%;
+      padding: 1rem;
+      background: var(--verde);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn-reservar:hover {
+      background: var(--verde-medio);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li id="link-dashboard" style="display:none">
+  <a href="dashboard.html">Dashboard</a>
+</li>
+      <li><a href="#" id="btn-login" class="btn-login" onclick="mostrarLogin()">Iniciar sesión</a></li>
+      <li><a href="#" id="btn-user" style="display:none" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- HEADER DEL CAMPING -->
+  <div class="camping-header">
+    <a href="estados.html" style="color:var(--gris); text-decoration:none; font-size:0.9rem">
+      ← Volver a campamentos
+    </a>
+    <h1 id="camping-nombre">Cargando...</h1>
+    <div class="info-chips" id="info-chips"></div>
+    <p id="camping-descripcion" style="color:var(--gris); max-width:700px"></p>
+    <p class="precio" id="camping-precio"></p>
+  </div>
+
+  <!-- MAPA + PANEL LATERAL -->
+  <div class="map-container">
+
+    <!-- MAPA -->
+    <div>
+      <!-- Leyenda -->
+      <div class="status-legend" style="margin-bottom:1rem">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#52b788"></div> Disponible
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ffd166"></div> Parcial
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#e63946"></div> Ocupado
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#48cae4"></div> Premium
+        </div>
+      </div>
+
+      <!-- Mapa Leaflet -->
+      <div id="map"></div>
+
+      <!-- Info zonas -->
+      <div id="zonas-info" style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap"></div>
+    </div>
+
+    <!-- PANEL LATERAL -->
+    <div class="panel-lateral">
+      <h3>Información del Camping</h3>
+
+      <h4>📋 Detalles</h4>
+      <div id="detalles-camping"></div>
+
+      <h4>✅ Amenidades</h4>
+      <div id="amenidades-camping"></div>
+
+      <h4>📅 Horarios</h4>
+      <div id="horarios-camping"></div>
+
+      <h4>📜 Reglas</h4>
+      <p id="reglas-camping" style="color:var(--gris); font-size:0.9rem"></p>
+
+      <button class="btn-reservar" onclick="irAReservar()">
+        🏕️ Reservar ahora
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="modal-login" style="display:none; position:fixed; inset:0;
+       background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:2rem; border-radius:16px; width:380px; max-width:90%">
+      <h2 style="color:#2d6a4f; margin-bottom:1.5rem">Iniciar sesión</h2>
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" id="login-email" placeholder="correo@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-password" placeholder="••••••">
+      </div>
+      <p id="login-error" style="color:red; font-size:0.85rem; margin-bottom:0.5rem"></p>
+      <button class="btn-primary" style="width:100%" onclick="hacerLogin()">Entrar</button>
+      <button onclick="cerrarLogin()"
+        style="width:100%; margin-top:0.5rem; background:none; border:none; cursor:pointer; color:#6c757d">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>🏕️ CampingMX © 2026 — Explora la naturaleza, reserva tu aventura</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/map.js"></script>
+  <script>
+    let campingId = null;
+    let campingData = null;
+
+    window.onload = async () => {
+      updateNavbar();
+      const params = new URLSearchParams(window.location.search);
+      campingId = params.get('campingId');
+
+      if (!campingId) {
+        window.location.href = 'estados.html';
+        return;
+      }
+
+      await cargarCamping();
+      await cargarMapa();
+    };
+
+    async function cargarCamping() {
+      try {
+        const data = await CampingAPI.getById(campingId);
+        campingData = data.camping;
+
+        // Nombre y descripción
+        document.getElementById('camping-nombre').textContent    = campingData.Name;
+        document.getElementById('camping-descripcion').textContent = campingData.Description || '';
+        document.getElementById('camping-precio').innerHTML =
+          `$${campingData.PricePerNight} <span>/ noche</span>`;
+
+        // Chips de info
+        document.getElementById('info-chips').innerHTML = `
+          <span class="chip">📍 ${campingData.StateName}</span>
+          <span class="chip">👥 Cap. ${campingData.Capacity} personas</span>
+          ${campingData.TerrainType ? `<span class="chip">🌿 ${campingData.TerrainType}</span>` : ''}
+        `;
+
+        // Detalles
+        document.getElementById('detalles-camping').innerHTML = `
+          <p style="font-size:0.9rem; color:var(--gris); line-height:1.8">
+            💰 <strong>$${campingData.PricePerNight}</strong> por noche<br>
+            👥 Capacidad: <strong>${campingData.Capacity}</strong> personas<br>
+            🌿 Terreno: <strong>${campingData.TerrainType || 'N/A'}</strong><br>
+            📍 Estado: <strong>${campingData.StateName}</strong>
+          </p>
+        `;
+
+        // Amenidades
+        const amenidades = data.amenities;
+        document.getElementById('amenidades-camping').innerHTML = amenidades.length > 0
+          ? amenidades.map(a => `<span class="amenity-tag">✓ ${a.Name}</span>`).join('')
+          : '<p style="color:var(--gris); font-size:0.9rem">Sin amenidades registradas</p>';
+
+        // Horarios
+        document.getElementById('horarios-camping').innerHTML = `
+          <p style="font-size:0.9rem; color:var(--gris)">
+            🕗 Entrada: <strong>${campingData.OpenTime  || 'N/A'}</strong><br>
+            🕙 Salida:  <strong>${campingData.CloseTime || 'N/A'}</strong>
+          </p>
+        `;
+
+        // Reglas
+        document.getElementById('reglas-camping').textContent =
+          campingData.Rules || 'Sin reglas especificadas';
+
+        // Inicializar mapa en coordenadas del camping
+        const lat = campingData.Latitude  || 20.0;
+        const lng = campingData.Longitude || -99.0;
+        initMap(lat, lng, 15);
+        addCampingMarker(lat, lng, campingData.Name);
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function cargarMapa() {
+      try {
+        const geoData = await GeoAPI.getZones(campingId);
+        loadGeoZones(geoData);
+
+        // Mostrar info de zonas
+        const zonasInfo = document.getElementById('zonas-info');
+        if (geoData.features && geoData.features.length > 0) {
+          zonasInfo.innerHTML = geoData.features.map(f => {
+            const colores = {
+              green: '#52b788', yellow: '#ffd166',
+              red: '#e63946',   blue: '#48cae4'
+            };
+            return `
+              <span style="background:${colores[f.properties.colorStatus]};
+                           color:white; padding:0.3rem 0.8rem;
+                           border-radius:20px; font-size:0.8rem; font-weight:600">
+                ${f.properties.zoneName}
+              </span>`;
+          }).join('');
+        }
+      } catch (err) {
+        console.log('Sin zonas GeoJSON para este camping');
+      }
+    }
+
+    function irAReservar() {
+      if (!isLoggedIn()) {
+        mostrarLogin();
+        return;
+      }
+      window.location.href = `reservacion.html?campingId=${campingId}`;
+    }
+
+    function mostrarLogin() {
+      document.getElementById('modal-login').style.display = 'flex';
+    }
+
+    function cerrarLogin() {
+      document.getElementById('modal-login').style.display = 'none';
+    }
+
+    async function hacerLogin() {
+      const email    = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const data = await AuthAPI.login({ email, password });
+        saveToken(data.token, data.user);
+        cerrarLogin();
+        updateNavbar();
+      } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

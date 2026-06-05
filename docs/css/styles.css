@@ -1,0 +1,446 @@
+/* ── Reset y variables ─────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --verde:       #2d6a4f;
+  --verde-claro: #52b788;
+  --verde-medio: #40916c;
+  --crema:       #f8f9f0;
+  --oscuro:      #1b1b1b;
+  --gris:        #6c757d;
+  --blanco:      #ffffff;
+  --sombra:      0 4px 20px rgba(0,0,0,0.1);
+  --radio:       12px;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--crema);
+  color: var(--oscuro);
+}
+
+/* ── Navbar ────────────────────────────────────────── */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  z-index: 1000;
+  box-shadow: var(--sombra);
+}
+
+.navbar .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--verde);
+  text-decoration: none;
+}
+
+.navbar .logo span {
+  color: var(--verde-claro);
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--oscuro);
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: var(--verde);
+}
+
+.btn-login {
+  background: var(--verde);
+  color: var(--blanco) !important;
+  padding: 0.5rem 1.2rem;
+  border-radius: 25px;
+  transition: background 0.3s !important;
+}
+
+.btn-login:hover {
+  background: var(--verde-medio) !important;
+}
+
+/* ── Hero / Banner ─────────────────────────────────── */
+.hero {
+  height: 100vh;
+  background: linear-gradient(
+    rgba(0,0,0,0.45),
+    rgba(0,0,0,0.45)
+  ),
+  url('https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1600')
+  center/cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--blanco);
+  padding: 2rem;
+}
+
+.hero h1 {
+  font-size: 3.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.hero h1 span {
+  color: var(--verde-claro);
+}
+
+.hero p {
+  font-size: 1.3rem;
+  margin-bottom: 2rem;
+  max-width: 600px;
+  opacity: 0.9;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: var(--verde);
+  color: var(--blanco);
+  padding: 0.9rem 2rem;
+  border: none;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.btn-primary:hover {
+  background: var(--verde-medio);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--blanco);
+  padding: 0.9rem 2rem;
+  border: 2px solid var(--blanco);
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  background: var(--blanco);
+  color: var(--verde);
+}
+
+/* ── Sección de características ────────────────────── */
+.features {
+  padding: 5rem 2rem;
+  text-align: center;
+  background: var(--blanco);
+}
+
+.section-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--verde);
+  margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+  color: var(--gris);
+  margin-bottom: 3rem;
+  font-size: 1.1rem;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: var(--crema);
+  padding: 2rem;
+  border-radius: var(--radio);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--sombra);
+}
+
+.feature-card .icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--verde);
+}
+
+.feature-card p {
+  color: var(--gris);
+  font-size: 0.95rem;
+}
+
+/* ── Sección de estados ────────────────────────────── */
+.states-section {
+  padding: 5rem 2rem;
+  background: var(--crema);
+}
+
+.states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.state-card {
+  border-radius: var(--radio);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--sombra);
+  transition: transform 0.3s;
+  background: var(--blanco);
+  text-decoration: none;
+  color: var(--oscuro);
+}
+
+.state-card:hover {
+  transform: translateY(-8px);
+}
+
+.state-card-img {
+  height: 180px;
+  background: linear-gradient(135deg, var(--verde), var(--verde-claro));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.state-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.state-card:hover .state-card-img img {
+  transform: scale(1.1);
+}
+
+.state-card-body {
+  padding: 1.2rem;
+}
+
+.state-card-body h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--verde);
+  margin-bottom: 0.3rem;
+}
+
+.state-card-body p {
+  color: var(--gris);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.state-badge {
+  background: var(--verde-claro);
+  color: var(--blanco);
+  padding: 0.2rem 0.7rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ── Footer ────────────────────────────────────────── */
+.footer {
+  background: var(--oscuro);
+  color: var(--blanco);
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* ── Loader ────────────────────────────────────────── */
+.loader {
+  text-align: center;
+  padding: 3rem;
+  color: var(--gris);
+  font-size: 1rem;
+}
+
+/* ── Mapa ──────────────────────────────────────────── */
+#map {
+  height: 500px;
+  width: 100%;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  z-index: 1;
+}
+
+/* ── Panel lateral ─────────────────────────────────── */
+.map-container {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 2rem;
+}
+
+.panel-lateral {
+  background: var(--blanco);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+  box-shadow: var(--sombra);
+  height: fit-content;
+}
+
+.panel-lateral h3 {
+  color: var(--verde);
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.amenity-tag {
+  display: inline-block;
+  background: var(--crema);
+  border: 1px solid var(--verde-claro);
+  color: var(--verde);
+  padding: 0.3rem 0.7rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  margin: 0.2rem;
+}
+
+/* ── Status de zonas ───────────────────────────────── */
+.status-legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+/* ── Formulario ────────────────────────────────────── */
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--oscuro);
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s;
+  background: var(--blanco);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--verde-claro);
+}
+
+/* ── Dashboard ─────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: var(--blanco);
+  padding: 1.5rem;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  text-align: center;
+  border-left: 4px solid var(--verde);
+}
+
+.kpi-card .kpi-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--verde);
+}
+
+.kpi-card .kpi-label {
+  color: var(--gris);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+/* ── Responsive ────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hero h1      { font-size: 2.2rem; }
+  .map-container { grid-template-columns: 1fr; }
+  .nav-links    { display: none; }
+}

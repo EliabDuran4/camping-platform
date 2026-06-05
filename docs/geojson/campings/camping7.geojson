@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 7, "zoneName": "Junto a la Cascada", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.0180,18.8820],[-99.0130,18.8820],[-99.0130,18.8770],[-99.0180,18.8770],[-99.0180,18.8820]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 7, "zoneName": "Mirador Premium", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.0120,18.8820],[-99.0070,18.8820],[-99.0070,18.8770],[-99.0120,18.8770],[-99.0120,18.8820]]] }
+    }
+  ]
+}

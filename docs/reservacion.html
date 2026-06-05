@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Reservación</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://js.stripe.com/v3/"></script>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+  <style>
+    .reservacion-container {
+      max-width: 800px;
+      margin: 7rem auto 3rem;
+      padding: 0 2rem;
+    }
+    .card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      padding: 2rem;
+      box-shadow: var(--sombra);
+      margin-bottom: 1.5rem;
+    }
+    .card h2 { color: var(--verde); margin-bottom: 1.5rem; font-size: 1.3rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .paquete-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom:1rem; }
+    .paquete-card {
+      border: 2px solid #e0e0e0; border-radius: var(--radio);
+      padding: 1.2rem; cursor: pointer; transition: all 0.3s; text-align: center;
+    }
+    .paquete-card:hover, .paquete-card.selected {
+      border-color: var(--verde); background: var(--crema);
+    }
+    .paquete-card .paquete-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .paquete-card h3 { font-size: 1rem; color: var(--verde); margin-bottom: 0.3rem; }
+    .paquete-card p { font-size: 0.8rem; color: var(--gris); }
+    .paquete-card .paquete-precio { font-weight: 700; color: var(--verde-medio); margin-top: 0.5rem; }
+    .resumen-linea {
+      display: flex; justify-content: space-between;
+      padding: 0.5rem 0; border-bottom: 1px solid var(--crema); font-size: 0.95rem;
+    }
+    .resumen-total {
+      display: flex; justify-content: space-between;
+      padding: 1rem 0 0; font-size: 1.2rem; font-weight: 700; color: var(--verde);
+    }
+    .disponibilidad { padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600; }
+    .disp-ok   { background: #d8f3dc; color: #2d6a4f; }
+    .disp-warn { background: #fff3cd; color: #856404; }
+    .disp-full { background: #f8d7da; color: #842029; }
+    .metodo-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; }
+    .metodo-card {
+      border: 2px solid #e0e0e0; border-radius: var(--radio);
+      padding: 1.2rem; cursor: pointer; text-align: center;
+      transition: all 0.3s; font-weight: 600;
+    }
+    .metodo-card:hover, .metodo-card.selected {
+      border-color: var(--verde); background: var(--crema);
+    }
+    .metodo-card .metodo-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    /* Stripe */
+    #stripe-form { display:none; }
+    #card-element {
+      border: 2px solid #e0e0e0; border-radius: 8px;
+      padding: 1rem; background: white; margin-bottom: 1rem;
+    }
+    #card-errors { color: red; font-size: 0.85rem; margin-bottom: 1rem; }
+    /* MercadoPago */
+    #mp-form { display:none; }
+    #mp-brick-container { margin-top: 1rem; }
+    .btn-reservar {
+      width: 100%; padding: 1rem; background: var(--verde);
+      color: white; border: none; border-radius: 30px;
+      font-size: 1.1rem; font-weight: 700; cursor: pointer;
+      margin-top: 1rem; transition: background 0.3s, transform 0.2s;
+    }
+    .btn-reservar:hover { background: var(--verde-medio); transform: translateY(-2px); }
+    .btn-reservar:disabled { background: var(--gris); cursor: not-allowed; transform: none; }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .paquete-grid { grid-template-columns: 1fr; }
+      .metodo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li id="link-dashboard" style="display:none">
+  <a href="dashboard.html">Dashboard</a>
+</li>
+      <li><a href="#" id="btn-user" style="display:none" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <div class="reservacion-container">
+
+    <!-- INFO DEL CAMPING -->
+    <div class="card">
+      <h2>🏕️ <span id="camping-nombre">Cargando...</span></h2>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap">
+        <span class="chip" id="camping-estado"></span>
+        <span class="chip" id="camping-precio"></span>
+        <span class="chip" id="camping-capacidad"></span>
+      </div>
+    </div>
+
+    <!-- FECHAS -->
+    <div class="card">
+      <h2>📅 Fechas y personas</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha de entrada</label>
+          <input type="date" id="check-in" onchange="calcularTotal()">
+        </div>
+        <div class="form-group">
+          <label>Fecha de salida</label>
+          <input type="date" id="check-out" onchange="calcularTotal()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Número de personas</label>
+          <input type="number" id="num-people" min="1" max="20" value="2" onchange="calcularTotal()">
+        </div>
+        <div class="form-group">
+          <label>Tipo de vehículo</label>
+          <select id="vehicle-type">
+            <option value="auto">🚗 Auto</option>
+            <option value="van">🚐 Van</option>
+            <option value="camper">🚌 Camper</option>
+            <option value="tienda">⛺ Solo tienda</option>
+          </select>
+        </div>
+      </div>
+      <div id="disponibilidad-msg"></div>
+      <button class="btn-primary" onclick="verificarDisponibilidad()" style="margin-top:0.5rem">
+        🔍 Verificar disponibilidad
+      </button>
+    </div>
+
+    <!-- PAQUETES -->
+    <div class="card">
+      <h2>📦 Selecciona tu paquete</h2>
+      <div class="paquete-grid">
+        <div class="paquete-card" id="pkg-basico" onclick="seleccionarPaquete('basico')">
+          <div class="paquete-icon">🏕️</div>
+          <h3>Básico</h3>
+          <p>Espacio simple + baños</p>
+          <div class="paquete-precio">Precio base</div>
+        </div>
+        <div class="paquete-card" id="pkg-familiar" onclick="seleccionarPaquete('familiar')">
+          <div class="paquete-icon">👨‍👩‍👧‍👦</div>
+          <h3>Familiar</h3>
+          <p>Área grande + parrilla + electricidad</p>
+          <div class="paquete-precio">+20%</div>
+        </div>
+        <div class="paquete-card" id="pkg-premium" onclick="seleccionarPaquete('premium')">
+          <div class="paquete-icon">⭐</div>
+          <h3>Premium</h3>
+          <p>Zona exclusiva + WiFi + fogata</p>
+          <div class="paquete-precio">+50%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="card">
+      <h2>🧾 Resumen de reserva</h2>
+      <div class="resumen-linea">
+        <span>Camping</span><span id="res-camping">—</span>
+      </div>
+      <div class="resumen-linea">
+        <span>Fechas</span><span id="res-fechas">—</span>
+      </div>
+      <div class="resumen-linea">
+        <span>Noches</span><span id="res-noches">—</span>
+      </div>
+      <div class="resumen-linea">
+        <span>Paquete</span><span id="res-paquete">—</span>
+      </div>
+      <div class="resumen-linea">
+        <span>Personas</span><span id="res-personas">—</span>
+      </div>
+      <div class="resumen-total">
+        <span>Total</span><span id="res-total">$0.00</span>
+      </div>
+    </div>
+
+    <!-- MÉTODO DE PAGO -->
+    <div class="card">
+      <h2>💳 Método de pago</h2>
+      <div class="metodo-grid">
+        <div class="metodo-card" id="met-stripe" onclick="seleccionarMetodo('stripe')">
+          <div class="metodo-icon">💳</div>
+          Stripe
+        </div>
+        <div class="metodo-card" id="met-mercadopago" onclick="seleccionarMetodo('mercadopago')">
+          <div class="metodo-icon">💰</div>
+          MercadoPago
+        </div>
+      </div>
+
+      <!-- STRIPE FORM -->
+      <div id="stripe-form" style="margin-top:1.5rem">
+        <div style="background:#635bff; color:white; padding:0.8rem 1.2rem;
+                    border-radius:8px; margin-bottom:1rem; font-size:0.9rem">
+          🔒 Pago seguro con Stripe
+        </div>
+        <div class="form-group">
+          <label>Nombre en la tarjeta</label>
+          <input type="text" id="stripe-name" placeholder="Juan Pérez">
+        </div>
+        <div id="card-element"></div>
+        <div id="card-errors"></div>
+        <button class="btn-reservar" id="btn-stripe-pay" onclick="pagarStripe()">
+          💳 Pagar con Stripe
+        </button>
+      </div>
+
+      <!-- MERCADOPAGO FORM -->
+      <div id="mp-form" style="margin-top:1.5rem">
+        <div style="background:#009ee3; color:white; padding:0.8rem 1.2rem;
+                    border-radius:8px; margin-bottom:1rem; font-size:0.9rem">
+          🔒 Pago seguro con MercadoPago
+        </div>
+        <button class="btn-reservar" id="btn-mp-pay" onclick="pagarMercadoPago()">
+          💰 Pagar con MercadoPago
+        </button>
+        <div id="mp-brick-container"></div>
+      </div>
+
+      <p id="reserva-error" style="color:red; margin-top:1rem; font-size:0.9rem"></p>
+      <p id="reserva-ok"    style="color:green; margin-top:1rem; font-size:0.9rem"></p>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <p>🏕️ CampingMX © 2026 — Explora la naturaleza, reserva tu aventura</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let campingId    = null;
+    let campingInfo  = null;
+    let paquete      = 'basico';
+    let metodo       = null;
+    let precioBase   = 0;
+    let stripeClient = null;
+    let cardElement  = null;
+    let bookingId    = null;
+
+    window.onload = async () => {
+      requireLogin();
+      updateNavbar();
+
+      const params = new URLSearchParams(window.location.search);
+      campingId = params.get('campingId');
+      if (!campingId) { window.location.href = 'estados.html'; return; }
+
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('check-in').min  = hoy;
+      document.getElementById('check-out').min = hoy;
+
+      await cargarCamping();
+      await inicializarStripe();
+      seleccionarPaquete('basico');
+    };
+
+    async function cargarCamping() {
+      try {
+        const data  = await CampingAPI.getById(campingId);
+        campingInfo = data.camping;
+        precioBase  = campingInfo.PricePerNight;
+
+        document.getElementById('camping-nombre').textContent    = campingInfo.Name;
+        document.getElementById('camping-estado').textContent    = '📍 ' + campingInfo.StateName;
+        document.getElementById('camping-precio').textContent    = '💰 $' + precioBase + '/noche';
+        document.getElementById('camping-capacidad').textContent = '👥 Cap. ' + campingInfo.Capacity;
+        document.getElementById('res-camping').textContent       = campingInfo.Name;
+      } catch (err) { console.error(err); }
+    }
+
+    async function inicializarStripe() {
+      try {
+        const keys = await apiFetch('http://localhost:3004/api/payments/keys');
+        stripeClient = Stripe(keys.stripePublicKey);
+        const elements = stripeClient.elements();
+        cardElement = elements.create('card', {
+          style: {
+            base: {
+              fontSize: '16px',
+              color: '#1b1b1b',
+              '::placeholder': { color: '#6c757d' }
+            }
+          }
+        });
+        cardElement.mount('#card-element');
+        cardElement.on('change', (e) => {
+          document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+        });
+      } catch (err) { console.error('Error iniciando Stripe:', err); }
+    }
+
+    async function verificarDisponibilidad() {
+      const checkIn  = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const msg      = document.getElementById('disponibilidad-msg');
+
+      if (!checkIn || !checkOut) {
+        msg.innerHTML = '<div class="disponibilidad disp-warn">⚠️ Selecciona ambas fechas</div>';
+        return;
+      }
+      if (checkIn >= checkOut) {
+        msg.innerHTML = '<div class="disponibilidad disp-warn">⚠️ La salida debe ser después de la entrada</div>';
+        return;
+      }
+      try {
+        const data  = await BookingAPI.checkAvailability(campingId, checkIn, checkOut);
+        const clase = data.status === 'available' ? 'disp-ok' : data.status === 'full' ? 'disp-full' : 'disp-warn';
+        const icono = data.status === 'available' ? '✅' : data.status === 'full' ? '🔴' : '🟡';
+        msg.innerHTML = `<div class="disponibilidad ${clase}">${icono} ${data.available} lugares disponibles de ${data.capacity}</div>`;
+        calcularTotal();
+      } catch (err) {
+        msg.innerHTML = '<div class="disponibilidad disp-warn">Error verificando disponibilidad</div>';
+      }
+    }
+
+    function seleccionarPaquete(pkg) {
+      paquete = pkg;
+      document.querySelectorAll('.paquete-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(`pkg-${pkg}`).classList.add('selected');
+      document.getElementById('res-paquete').textContent =
+        pkg === 'basico' ? 'Básico' : pkg === 'familiar' ? 'Familiar' : 'Premium';
+      calcularTotal();
+    }
+
+    function seleccionarMetodo(met) {
+      metodo = met;
+      document.querySelectorAll('.metodo-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(`met-${met}`).classList.add('selected');
+      document.getElementById('stripe-form').style.display    = met === 'stripe'      ? 'block' : 'none';
+      document.getElementById('mp-form').style.display        = met === 'mercadopago' ? 'block' : 'none';
+    }
+
+    function calcularTotal() {
+      const checkIn  = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const personas = document.getElementById('num-people').value;
+      if (!checkIn || !checkOut || checkIn >= checkOut) return;
+      const noches     = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000*60*60*24));
+      const multiplier = paquete === 'premium' ? 1.5 : paquete === 'familiar' ? 1.2 : 1.0;
+      const total      = (precioBase * noches * multiplier).toFixed(2);
+      document.getElementById('res-fechas').textContent   = `${checkIn} → ${checkOut}`;
+      document.getElementById('res-noches').textContent   = `${noches} noche(s)`;
+      document.getElementById('res-personas').textContent = `${personas} persona(s)`;
+      document.getElementById('res-total').textContent    = `$${total}`;
+    }
+
+    async function crearReserva() {
+      const checkIn  = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const personas = parseInt(document.getElementById('num-people').value);
+      const vehicle  = document.getElementById('vehicle-type').value;
+
+      if (!checkIn || !checkOut) throw new Error('Selecciona las fechas');
+      if (!metodo) throw new Error('Selecciona un método de pago');
+
+      const booking = await BookingAPI.create({
+        campingId:   parseInt(campingId),
+        packageType: paquete,
+        vehicleType: vehicle,
+        numPeople:   personas,
+        checkIn,
+        checkOut
+      });
+      bookingId = booking.bookingId;
+      return bookingId;
+    }
+
+    // ── PAGAR CON STRIPE ────────────────────────────────
+    async function pagarStripe() {
+      const errorEl = document.getElementById('reserva-error');
+      const okEl    = document.getElementById('reserva-ok');
+      const btn     = document.getElementById('btn-stripe-pay');
+      errorEl.textContent = '';
+      okEl.textContent    = '';
+      btn.disabled        = true;
+      btn.textContent     = 'Procesando...';
+
+      try {
+        // 1. Crear reserva
+        const bId = await crearReserva();
+
+        // 2. Crear PaymentIntent
+        const intentData = await apiFetch('http://localhost:3004/api/payments/stripe/intent', {
+          method: 'POST',
+          body:   JSON.stringify({ bookingId: bId })
+        });
+
+        // 3. Confirmar con Stripe.js
+        const name   = document.getElementById('stripe-name').value || 'Cliente';
+        const result = await stripeClient.confirmCardPayment(intentData.clientSecret, {
+          payment_method: {
+            card:             cardElement,
+            billing_details:  { name }
+          }
+        });
+
+        if (result.error) {
+          throw new Error(result.error.message);
+        }
+
+        // 4. Confirmar en backend
+        await apiFetch('http://localhost:3004/api/payments/stripe/confirm', {
+          method: 'POST',
+          body:   JSON.stringify({
+            paymentIntentId: result.paymentIntent.id,
+            paymentId:       intentData.paymentId
+          })
+        });
+
+        okEl.textContent = '✅ Pago exitoso. Generando QR...';
+        setTimeout(() => {
+          window.location.href = `confirmacion.html?bookingId=${bId}`;
+        }, 1500);
+
+      } catch (err) {
+        errorEl.textContent = '❌ ' + err.message;
+        btn.disabled        = false;
+        btn.textContent     = '💳 Pagar con Stripe';
+      }
+    }
+
+    // ── PAGAR CON MERCADOPAGO ───────────────────────────
+    async function pagarMercadoPago() {
+      const errorEl = document.getElementById('reserva-error');
+      const okEl    = document.getElementById('reserva-ok');
+      const btn     = document.getElementById('btn-mp-pay');
+      errorEl.textContent = '';
+      okEl.textContent    = '';
+      btn.disabled        = true;
+      btn.textContent     = 'Procesando...';
+
+      try {
+        // 1. Crear reserva
+        const bId = await crearReserva();
+
+        // 2. Crear preferencia en MercadoPago
+        const mpData = await apiFetch('http://localhost:3004/api/payments/mercadopago/preference', {
+          method: 'POST',
+          body:   JSON.stringify({ bookingId: bId })
+        });
+
+        okEl.textContent = '✅ Redirigiendo a MercadoPago...';
+
+        // 3. Redirigir al checkout de MercadoPago sandbox
+        setTimeout(() => {
+          window.location.href = mpData.initPoint;
+        }, 1000);
+
+      } catch (err) {
+        errorEl.textContent = '❌ ' + err.message;
+        btn.disabled        = false;
+        btn.textContent     = '💰 Pagar con MercadoPago';
+      }
+    }
+  </script>
+</body>
+</html>

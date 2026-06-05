@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Estados</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li id="link-dashboard" style="display:none">
+  <a href="dashboard.html">Dashboard</a>
+</li>
+      <li><a href="#" id="btn-login" class="btn-login" onclick="mostrarLogin()">Iniciar sesión</a></li>
+      <li><a href="#" id="btn-user" style="display:none" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- HEADER -->
+  <div style="padding: 7rem 2rem 2rem; text-align:center; background: var(--blanco)">
+    <h1 class="section-title">Campamentos por Estado</h1>
+    <p class="section-subtitle">Selecciona un estado para explorar sus campamentos en el mapa</p>
+
+    <!-- Filtro de estados -->
+    <div style="margin-top:1rem">
+      <select id="select-estado" onchange="filtrarPorEstado()"
+        style="padding:0.7rem 1.5rem; border-radius:25px; border:2px solid var(--verde-claro);
+               font-size:1rem; color:var(--oscuro); cursor:pointer; outline:none">
+        <option value="">— Todos los estados —</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- LISTA DE CAMPAMENTOS -->
+  <section style="padding: 2rem; max-width:1200px; margin: 0 auto">
+    <div id="campings-grid" class="states-grid">
+      <div class="loader">Cargando campamentos...</div>
+    </div>
+  </section>
+
+  <!-- MODAL LOGIN -->
+  <div id="modal-login" style="display:none; position:fixed; inset:0;
+       background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:2rem; border-radius:16px; width:380px; max-width:90%">
+      <h2 style="color:#2d6a4f; margin-bottom:1.5rem">Iniciar sesión</h2>
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" id="login-email" placeholder="correo@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-password" placeholder="••••••">
+      </div>
+      <p id="login-error" style="color:red; font-size:0.85rem; margin-bottom:0.5rem"></p>
+      <button class="btn-primary" style="width:100%" onclick="hacerLogin()">Entrar</button>
+      <button onclick="cerrarLogin()"
+        style="width:100%; margin-top:0.5rem; background:none; border:none; cursor:pointer; color:#6c757d">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>🏕️ CampingMX © 2026 — Explora la naturaleza, reserva tu aventura</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let todosCampings = [];
+
+    window.onload = async () => {
+      updateNavbar();
+      await cargarEstados();
+      await cargarCampings();
+    };
+
+    async function cargarEstados() {
+      const select = document.getElementById('select-estado');
+      try {
+        const data = await CampingAPI.getStates();
+        data.states.forEach(state => {
+          select.innerHTML += `<option value="${state.StateId}">${state.StateName}</option>`;
+        });
+
+        // Si viene ?stateId en la URL, seleccionarlo automáticamente
+        const params  = new URLSearchParams(window.location.search);
+        const stateId = params.get('stateId');
+        if (stateId) {
+          select.value = stateId;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function cargarCampings() {
+      const grid   = document.getElementById('campings-grid');
+      const params  = new URLSearchParams(window.location.search);
+      const stateId = params.get('stateId') || document.getElementById('select-estado').value;
+
+      try {
+        let data;
+        if (stateId) {
+          data = await CampingAPI.getByState(stateId);
+        } else {
+          data = await CampingAPI.getAll();
+        }
+
+        todosCampings = data.campings;
+        renderCampings(todosCampings);
+      } catch (err) {
+        grid.innerHTML = '<p style="color:red">Error cargando campamentos</p>';
+      }
+    }
+
+    function renderCampings(campings) {
+      const grid = document.getElementById('campings-grid');
+
+      if (campings.length === 0) {
+        grid.innerHTML = `
+          <div style="text-align:center; padding:3rem; color:var(--gris); grid-column:1/-1">
+            <p style="font-size:3rem">🏕️</p>
+            <p>No hay campamentos disponibles en este estado.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = campings.map(c => `
+        <a href="camping.html?campingId=${c.CampingId}" class="state-card">
+          <div class="state-card-img">
+            ${c.MainImage
+              ? `<img src="${c.MainImage}" alt="${c.Name}">`
+              : `<span>🏕️</span>`}
+          </div>
+          <div class="state-card-body">
+            <h3>${c.Name}</h3>
+            <p style="margin-bottom:0.5rem">📍 ${c.StateName}</p>
+            <p style="margin-bottom:0.5rem; color:var(--gris); font-size:0.85rem">
+              ${c.Description ? c.Description.substring(0, 80) + '...' : ''}
+            </p>
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <span class="state-badge">👥 Cap. ${c.Capacity}</span>
+              <span style="font-weight:700; color:var(--verde); font-size:1.1rem">
+                $${c.PricePerNight}/noche
+              </span>
+            </div>
+            ${c.TerrainType
+              ? `<span class="state-badge" style="background:#40916c; margin-top:0.5rem">
+                   🌿 ${c.TerrainType}
+                 </span>`
+              : ''}
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function filtrarPorEstado() {
+      const stateId = document.getElementById('select-estado').value;
+      if (stateId) {
+        window.location.href = `estados.html?stateId=${stateId}`;
+      } else {
+        window.location.href = 'estados.html';
+      }
+    }
+
+    function mostrarLogin() {
+      document.getElementById('modal-login').style.display = 'flex';
+    }
+
+    function cerrarLogin() {
+      document.getElementById('modal-login').style.display = 'none';
+    }
+
+    async function hacerLogin() {
+      const email    = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const data = await AuthAPI.login({ email, password });
+        saveToken(data.token, data.user);
+        cerrarLogin();
+        updateNavbar();
+      } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

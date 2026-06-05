@@ -1,0 +1,100 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "campingId": 1,
+        "zoneName": "Zona A - Principal",
+        "zoneType": "camping",
+        "colorStatus": "green"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-98.7700, 20.1280],
+          [-98.7650, 20.1280],
+          [-98.7650, 20.1230],
+          [-98.7700, 20.1230],
+          [-98.7700, 20.1280]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "campingId": 1,
+        "zoneName": "Zona B - Fogata",
+        "zoneType": "fogata",
+        "colorStatus": "yellow"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-98.7640, 20.1280],
+          [-98.7590, 20.1280],
+          [-98.7590, 20.1230],
+          [-98.7640, 20.1230],
+          [-98.7640, 20.1280]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "campingId": 1,
+        "zoneName": "Zona C - Premium VIP",
+        "zoneType": "premium",
+        "colorStatus": "blue"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-98.7580, 20.1280],
+          [-98.7530, 20.1280],
+          [-98.7530, 20.1230],
+          [-98.7580, 20.1230],
+          [-98.7580, 20.1280]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "campingId": 1,
+        "zoneName": "Zona D - Ocupada",
+        "zoneType": "camping",
+        "colorStatus": "red"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-98.7700, 20.1220],
+          [-98.7650, 20.1220],
+          [-98.7650, 20.1170],
+          [-98.7700, 20.1170],
+          [-98.7700, 20.1220]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "campingId": 1,
+        "zoneName": "Zona E - Estacionamiento",
+        "zoneType": "estacionamiento",
+        "colorStatus": "yellow"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-98.7640, 20.1220],
+          [-98.7530, 20.1220],
+          [-98.7530, 20.1170],
+          [-98.7640, 20.1170],
+          [-98.7640, 20.1220]
+        ]]
+      }
+    }
+  ]
+}

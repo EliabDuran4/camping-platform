@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 16, "zoneName": "Zona Selva Profunda", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-93.3510,16.9930],[-93.3460,16.9930],[-93.3460,16.9880],[-93.3510,16.9880],[-93.3510,16.9930]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 16, "zoneName": "Zona Nocturna VIP", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-93.3450,16.9930],[-93.3400,16.9930],[-93.3400,16.9880],[-93.3450,16.9880],[-93.3450,16.9930]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 16, "zoneName": "Zona Ocupada", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-93.3510,16.9870],[-93.3400,16.9870],[-93.3400,16.9820],[-93.3510,16.9820],[-93.3510,16.9870]]] }
+    }
+  ]
+}
