@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 15, "zoneName": "Vista al Cañón", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-93.0820,16.8490],[-93.0770,16.8490],[-93.0770,16.8440],[-93.0820,16.8440],[-93.0820,16.8490]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 15, "zoneName": "Zona Parcial", "zoneType": "camping", "colorStatus": "yellow" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-93.0760,16.8490],[-93.0710,16.8490],[-93.0710,16.8440],[-93.0760,16.8440],[-93.0760,16.8490]]] }
+    }
+  ]
+}

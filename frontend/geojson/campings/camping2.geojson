@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 2, "zoneName": "Zona Principal", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.7300,20.2200],[-98.7250,20.2200],[-98.7250,20.2150],[-98.7300,20.2150],[-98.7300,20.2200]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 2, "zoneName": "Zona Fogata", "zoneType": "fogata", "colorStatus": "yellow" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.7240,20.2200],[-98.7190,20.2200],[-98.7190,20.2150],[-98.7240,20.2150],[-98.7240,20.2200]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 2, "zoneName": "Zona Ocupada", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.7300,20.2140],[-98.7190,20.2140],[-98.7190,20.2090],[-98.7300,20.2090],[-98.7300,20.2140]]] }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 11, "zoneName": "Vista Arqueológica", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-96.7710,17.0490],[-96.7660,17.0490],[-96.7660,17.0440],[-96.7710,17.0440],[-96.7710,17.0490]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 11, "zoneName": "Zona Premium", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-96.7650,17.0490],[-96.7600,17.0490],[-96.7600,17.0440],[-96.7650,17.0440],[-96.7650,17.0490]]] }
+    }
+  ]
+}

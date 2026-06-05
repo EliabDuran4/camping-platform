@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 7rem auto 3rem;
+      padding: 0 2rem;
+    }
+    .dashboard-title {
+      font-size: 2rem;
+      color: var(--verde);
+      margin-bottom: 0.3rem;
+    }
+    .dashboard-subtitle {
+      color: var(--gris);
+      margin-bottom: 2rem;
+    }
+    .section-card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      padding: 1.5rem;
+      box-shadow: var(--sombra);
+      margin-bottom: 2rem;
+    }
+    .section-card h2 {
+      color: var(--verde);
+      margin-bottom: 1.2rem;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--crema);
+      color: var(--verde);
+      padding: 0.8rem 1rem;
+      text-align: left;
+      font-weight: 700;
+    }
+    td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--crema);
+      color: var(--oscuro);
+    }
+    tr:hover td { background: var(--crema); }
+    .badge {
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-green  { background: #d8f3dc; color: #2d6a4f; }
+    .badge-yellow { background: #fff3cd; color: #856404; }
+    .badge-red    { background: #f8d7da; color: #842029; }
+    .bar-container {
+      background: var(--crema);
+      border-radius: 20px;
+      height: 10px;
+      width: 100%;
+      margin-top: 0.3rem;
+    }
+    .bar-fill {
+      height: 10px;
+      border-radius: 20px;
+      background: var(--verde);
+      transition: width 0.5s;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li id="link-dashboard" style="display:none">
+  <a href="dashboard.html">Dashboard</a>
+</li>
+      <li><a href="#" id="btn-user" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-container">
+    <h1 class="dashboard-title">📊 Dashboard Administrativo</h1>
+    <p class="dashboard-subtitle">KPIs y estadísticas en tiempo real</p>
+
+    <!-- KPIs -->
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-users">—</div>
+        <div class="kpi-label">👤 Usuarios activos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-campings">—</div>
+        <div class="kpi-label">🏕️ Campamentos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-bookings">—</div>
+        <div class="kpi-label">📅 Reservas activas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-pending">—</div>
+        <div class="kpi-label">⏳ Reservas pendientes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-revenue">—</div>
+        <div class="kpi-label">💰 Ingresos totales</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+
+      <!-- Ocupación por camping -->
+      <div class="section-card">
+        <h2>📈 Ocupación por Camping</h2>
+        <div id="ocupacion-list">
+          <div class="loader">Cargando...</div>
+        </div>
+      </div>
+
+      <!-- Ingresos por mes -->
+      <div class="section-card">
+        <h2>💵 Ingresos por Mes</h2>
+        <div id="revenue-list">
+          <div class="loader">Cargando...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="two-col">
+
+      <!-- Campings populares -->
+      <div class="section-card">
+        <h2>🏆 Campings más Populares</h2>
+        <table id="popular-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Camping</th>
+              <th>Estado</th>
+              <th>Reservas</th>
+            </tr>
+          </thead>
+          <tbody id="popular-body">
+            <tr><td colspan="4" class="loader">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Reservas por vehículo -->
+      <div class="section-card">
+        <h2>🚗 Reservas por Vehículo</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Vehículo</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="vehicle-body">
+            <tr><td colspan="2" class="loader">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>🏕️ CampingMX © 2026 — Explora la naturaleza, reserva tu aventura</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

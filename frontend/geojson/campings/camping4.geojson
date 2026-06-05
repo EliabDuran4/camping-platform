@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 4, "zoneName": "Cumbre Norte", "zoneType": "camping", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.8960,20.3270],[-98.8910,20.3270],[-98.8910,20.3220],[-98.8960,20.3220],[-98.8960,20.3270]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 4, "zoneName": "Cumbre Sur", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.8900,20.3270],[-98.8850,20.3270],[-98.8850,20.3220],[-98.8900,20.3220],[-98.8900,20.3270]]] }
+    }
+  ]
+}

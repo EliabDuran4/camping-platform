@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Confirmación</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .confirmacion-container {
+      max-width: 500px;
+      margin: 8rem auto 3rem;
+      padding: 0 2rem;
+      text-align: center;
+    }
+    .qr-card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      padding: 2.5rem;
+      box-shadow: var(--sombra);
+    }
+    .qr-card h1 {
+      color: var(--verde);
+      margin-bottom: 0.5rem;
+    }
+    .qr-card p {
+      color: var(--gris);
+      margin-bottom: 1.5rem;
+    }
+    .qr-image {
+      width: 220px;
+      height: 220px;
+      margin: 1rem auto;
+      border: 3px solid var(--verde-claro);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .booking-info {
+      background: var(--crema);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1.5rem 0;
+      text-align: left;
+    }
+    .booking-info p {
+      margin-bottom: 0.3rem;
+      font-size: 0.95rem;
+      color: var(--oscuro);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li><a href="#" id="btn-user" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <div class="confirmacion-container">
+    <div class="qr-card">
+      <div style="font-size:3rem">🎉</div>
+      <h1>¡Reserva Confirmada!</h1>
+      <p>Guarda tu código QR para acceder al camping</p>
+
+      <div id="qr-container">
+        <div class="loader">Generando QR...</div>
+      </div>
+
+      <div class="booking-info" id="booking-info"></div>
+
+      <a href="estados.html" class="btn-primary" style="display:inline-block; margin-top:1rem">
+        🏕️ Ver más campamentos
+      </a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>🏕️ CampingMX © 2026 — Explora la naturaleza, reserva tu aventura</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    window.onload = async () => {
+      requireLogin();
+      updateNavbar();
+
+      const params    = new URLSearchParams(window.location.search);
+      const bookingId = params.get('bookingId');
+
+      if (!bookingId) { window.location.href = 'estados.html'; return; }
+
+      await generarQR(bookingId);
+    };
+
+    async function generarQR(bookingId) {
+      const qrContainer   = document.getElementById('qr-container');
+      const bookingInfoEl = document.getElementById('booking-info');
+
+      try {
+        const data = await apiFetch(
+          `http://localhost:3005/api/notifications/qr/${bookingId}`,
+          { method: 'POST' }
+        );
+
+        qrContainer.innerHTML = `
+          <img src="${data.qrImage}" class="qr-image" alt="Código QR">
+          <p style="font-size:0.8rem; color:var(--gris); margin-top:0.5rem">
+            Token: ${data.qrToken.substring(0, 16)}...
+          </p>
+        `;
+
+        bookingInfoEl.innerHTML = `
+          <p>📋 <strong>Reserva #${bookingId}</strong></p>
+          <p>⏰ Válido hasta: ${new Date(data.expiresAt).toLocaleDateString()}</p>
+        `;
+
+      } catch (err) {
+        qrContainer.innerHTML = `
+          <p style="color:red">❌ Error generando QR: ${err.message}</p>
+          <a href="estados.html" class="btn-primary" 
+             style="display:inline-block; margin-top:1rem">Volver</a>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

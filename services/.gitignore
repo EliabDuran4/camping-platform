@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (contienen contraseñas y claves)
+.env
+
+# Archivos comprimidos
+*.zip
+
+# Terraform
+.terraform/
+terraform.tfstate
+terraform.tfstate.backup
+.terraform.lock.hcl
+
+# Archivos de prueba
+testdb.js
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# VS Code
+.vscode/

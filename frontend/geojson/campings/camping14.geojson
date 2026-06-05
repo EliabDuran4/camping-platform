@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 14, "zoneName": "Orilla Cascada", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-92.1290,17.2600],[-92.1240,17.2600],[-92.1240,17.2550],[-92.1290,17.2550],[-92.1290,17.2600]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 14, "zoneName": "Zona Turquesa", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-92.1230,17.2600],[-92.1180,17.2600],[-92.1180,17.2550],[-92.1230,17.2550],[-92.1230,17.2600]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 14, "zoneName": "Zona Ocupada", "zoneType": "camping", "colorStatus": "red" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-92.1290,17.2540],[-92.1180,17.2540],[-92.1180,17.2490],[-92.1290,17.2490],[-92.1290,17.2540]]] }
+    }
+  ]
+}

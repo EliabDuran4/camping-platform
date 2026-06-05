@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 10, "zoneName": "Entre Rocas", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-100.1290,20.8820],[-100.1240,20.8820],[-100.1240,20.8770],[-100.1290,20.8770],[-100.1290,20.8820]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 10, "zoneName": "Zona Parcial", "zoneType": "camping", "colorStatus": "yellow" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-100.1230,20.8820],[-100.1180,20.8820],[-100.1180,20.8770],[-100.1230,20.8770],[-100.1230,20.8820]]] }
+    }
+  ]
+}

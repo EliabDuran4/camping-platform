@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 5, "zoneName": "Orilla del Lago", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.1490,18.6600],[-99.1440,18.6600],[-99.1440,18.6550],[-99.1490,18.6550],[-99.1490,18.6600]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 5, "zoneName": "Zona Acuática", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.1430,18.6600],[-99.1380,18.6600],[-99.1380,18.6550],[-99.1430,18.6550],[-99.1430,18.6600]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 5, "zoneName": "Zona Familiar", "zoneType": "camping", "colorStatus": "yellow" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-99.1490,18.6540],[-99.1380,18.6540],[-99.1380,18.6490],[-99.1490,18.6490],[-99.1490,18.6540]]] }
+    }
+  ]
+}

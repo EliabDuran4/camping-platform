@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "campingId": 3, "zoneName": "Zona Río", "zoneType": "camping", "colorStatus": "green" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.6600,20.1930],[-98.6550,20.1930],[-98.6550,20.1880],[-98.6600,20.1880],[-98.6600,20.1930]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "campingId": 3, "zoneName": "Zona Premium", "zoneType": "premium", "colorStatus": "blue" },
+      "geometry": { "type": "Polygon", "coordinates": [[[-98.6540,20.1930],[-98.6490,20.1930],[-98.6490,20.1880],[-98.6540,20.1880],[-98.6540,20.1930]]] }
+    }
+  ]
+}

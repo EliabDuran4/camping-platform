@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampingMX — Reserva tu aventura</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🏕️ Camping<span>MX</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="estados.html">Estados</a></li>
+      <li><a href="mapa.html">Mapa</a></li>
+      <li id="link-dashboard" style="display:none">
+  <a href="dashboard.html">Dashboard</a></li>
+      <li><a href="#" id="btn-login" class="btn-login" onclick="mostrarLogin()">Iniciar sesión</a></li>
+      <li><a href="#" id="btn-user" style="display:none" onclick="logout()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Explora la naturaleza,<br><span>reserva tu aventura</span></h1>
+    <p>Descubre los mejores campamentos de México. Mapas interactivos, disponibilidad en tiempo real y pagos seguros.</p>
+    <div class="hero-btns">
+      <a href="estados.html" class="btn-primary">Explorar campamentos</a>
+      <a href="#estados" class="btn-secondary">Ver estados</a>
+    </div>
+  </section>
+
+  <!-- CARACTERÍSTICAS -->
+  <section class="features">
+    <h2 class="section-title">¿Por qué CampingMX?</h2>
+    <p class="section-subtitle">Todo lo que necesitas para tu aventura al aire libre</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">🗺️</div>
+        <h3>Mapas Interactivos</h3>
+        <p>Explora cada zona del camping con mapas GeoJSON en tiempo real.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📅</div>
+        <h3>Reservación Fácil</h3>
+        <p>Selecciona fechas, paquete y paga en minutos desde cualquier dispositivo.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔴</div>
+        <h3>Disponibilidad Real</h3>
+        <p>Visualiza zonas disponibles, ocupadas y reservadas al instante.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📱</div>
+        <h3>QR de Acceso</h3>
+        <p>Recibe tu código QR único por correo para acceder al camping.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔒</div>
+        <h3>Pagos Seguros</h3>
+        <p>Integración con Stripe y MercadoPago para transacciones seguras.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🌿</div>
+        <h3>Múltiples Amenidades</h3>
+        <p>WiFi, fogatas, parrillas, senderos y más en cada campamento.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTADOS -->
+  <section class="states-section" id="estados">
+    <h2 class="section-title" style="text-align:center">Explora por Estado</h2>
+    <p class="section-subtitle" style="text-align:center">Selecciona un estado para ver sus campamentos</p>
+    <div class="states-grid" id="states-grid">
+      <div class="loader">Cargando estados...</div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN MAPA -->
+  <section style="padding: 5rem 2rem; background: var(--blanco); text-align:center">
+    <h2 class="section-title">🗺️ Mapa Interactivo de Campamentos</h2>
+    <p class="section-subtitle">Visualiza todos los campamentos de México en tiempo real</p>
+
+    <div style="max-width:1100px; margin: 2rem auto; position:relative;
+                border-radius: var(--radio); overflow:hidden; box-shadow: var(--sombra)">
+      <div id="mini-map" style="height:400px; width:100%"></div>
+      <div style="position:absolute; bottom:0; left:0; right:0;
+                  background:linear-gradient(transparent, rgba(0,0,0,0.7));
+                  padding: 2rem; text-align:center">
+        <a href="mapa.html" class="btn-primary" style="font-size:1.1rem; padding:1rem 2.5rem">
+          🗺️ Abrir mapa completo
+        </a>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                gap:1.5rem; max-width:800px; margin:2rem auto">
+      <div class="feature-card">
+        <div class="icon">🏕️</div>
+        <h3>16</h3>
+        <p>Campamentos disponibles</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📍</div>
+        <h3>5</h3>
+        <p>Estados de México</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🟢</div>
+        <h3>En tiempo real</h3>
+        <p>Disponibilidad actualizada</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL LOGIN -->
+  <div id="modal-login" style="display:none; position:fixed; inset:0;
+       background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:2rem; border-radius:16px; width:380px; max-width:90%">
+      <h2 style="color:#2d6a4f; margin-bottom:1.5rem">Iniciar sesión</h2>
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" id="login-email" placeholder="correo@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-password" placeholder="••••••">
+      </div>
+      <p id="login-error" style="color:red; font-size:0.85rem; margin-bottom:0.5rem"></p>
+      <button class="btn-primary" style="width:100%" onclick="hacerLogin()">Entrar</button>
+      <button onclick="cerrarLogin()"
+        style="width:100%; margin-top:0.5rem; background:none; border:none; cursor:pointer; color:#6c757d">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>🏕️ CampingMX © 2026 — Explora la naturaleza, reserva tu aventura</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    window.onload = async () => {
+      updateNavbar();
+      await cargarEstados();
+      initMiniMapa();
+    };
+
+    const emojis = {
+      'Hidalgo':   '🌲',
+      'Morelos':   '🌺',
+      'Querétaro': '⛰️',
+      'Oaxaca':    '🦋',
+      'Chiapas':   '🌿'
+    };
+
+    async function cargarEstados() {
+      const grid = document.getElementById('states-grid');
+      try {
+        const data = await CampingAPI.getStates();
+        grid.innerHTML = '';
+        data.states.forEach(state => {
+          const emoji = emojis[state.StateName] || '🏕️';
+          grid.innerHTML += `
+            <a href="estados.html?stateId=${state.StateId}" class="state-card">
+              <div class="state-card-img">
+                ${state.ImageUrl
+                  ? `<img src="${state.ImageUrl}" alt="${state.StateName}">`
+                  : `<span>${emoji}</span>`}
+              </div>
+              <div class="state-card-body">
+                <h3>${state.StateName}</h3>
+                <p>${state.Description || ''}</p>
+                <span class="state-badge">🏕️ ${state.TotalCampings} campamentos</span>
+                <span class="state-badge" style="background:#40916c; margin-left:0.3rem">🌡️ ${state.Climate}</span>
+              </div>
+            </a>
+          `;
+        });
+      } catch (err) {
+        grid.innerHTML = '<p style="color:red">Error cargando estados</p>';
+      }
+    }
+
+    function initMiniMapa() {
+      const miniMap = L.map('mini-map', {
+        zoomControl:      false,
+        dragging:         false,
+        scrollWheelZoom:  false,
+        doubleClickZoom:  false,
+        touchZoom:        false
+      }).setView([23.0, -102.0], 5);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(miniMap);
+
+      const stateFiles = [
+        'geojson/states/hidalgo.geojson',
+        'geojson/states/morelos.geojson',
+        'geojson/states/queretaro.geojson',
+        'geojson/states/oaxaca.geojson',
+        'geojson/states/chiapas.geojson'
+      ];
+
+      stateFiles.forEach(async file => {
+        try {
+          const res  = await fetch(file);
+          const data = await res.json();
+          L.geoJSON(data, {
+            style: {
+              color:       '#2d6a4f',
+              fillColor:   '#52b788',
+              fillOpacity: 0.4,
+              weight:      2
+            },
+            onEachFeature: (feature, layer) => {
+              layer.bindTooltip(feature.properties.stateName, { sticky: true });
+              layer.on('click', () => {
+                window.location.href = `mapa.html`;
+              });
+            }
+          }).addTo(miniMap);
+        } catch (err) {
+          console.log('Error cargando:', file);
+        }
+      });
+    }
+
+    function mostrarLogin() {
+      document.getElementById('modal-login').style.display = 'flex';
+    }
+
+    function cerrarLogin() {
+      document.getElementById('modal-login').style.display = 'none';
+    }
+
+    async function hacerLogin() {
+      const email    = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const data = await AuthAPI.login({ email, password });
+        saveToken(data.token, data.user);
+        cerrarLogin();
+        updateNavbar();
+      } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>
